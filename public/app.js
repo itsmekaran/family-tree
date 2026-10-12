@@ -36,7 +36,7 @@ function initChart(data) {
   const f3Card = f3Chart.setCardHtml()
     .setCardDisplay([['first name', 'last name'], ['birthday', 'deathday']]);
   f3EditTree = f3Chart.editTree()
-    .setFields(['first name', 'last name', 'gender', 'birthday', 'deathday', 'birthplace', 'deathplace', 'notes'])
+    .setFields(['first name', 'last name', 'birthday', 'deathday', 'birthplace', 'deathplace', { type: 'textarea', label: 'notes', id: 'notes' }])
     .setCardClickOpen(f3Card);
   f3Chart.updateTree({ initial: true });
 }
@@ -74,11 +74,15 @@ bootstrapForm.addEventListener('submit', async (event) => {
 
 saveBtn.addEventListener('click', handleSave);
 
-loadData().then((data) => {
-  if (data.length === 0) {
-    bootstrapCont.hidden = false;
-    chartCont.hidden = true;
-  } else {
-    initChart(data);
-  }
-});
+loadData()
+  .then((data) => {
+    if (!Array.isArray(data) || data.length === 0) {
+      bootstrapCont.hidden = false;
+      chartCont.hidden = true;
+    } else {
+      initChart(data);
+    }
+  })
+  .catch((err) => {
+    setStatus(err.message, true);
+  });

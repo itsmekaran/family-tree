@@ -1,21 +1,29 @@
 const path = require('node:path');
 const express = require('express');
-const { createDataStore } = require('./dataStore');
+const { createDataStore, validateFamilyData } = require('./dataStore');
 
 function createApp(store) {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/family', (req, res) => {
-    res.json(store.loadFamilyData());
+    try {
+      res.json(store.loadFamilyData());
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
   });
 
   app.post('/api/family', (req, res) => {
+    const validationError = validateFamilyData(req.body);
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
+    }
     try {
       store.saveFamilyData(req.body);
       res.json({ ok: true });
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.status(500).json({ error: err.message });
     }
   });
 

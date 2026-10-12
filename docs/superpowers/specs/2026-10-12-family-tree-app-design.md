@@ -66,8 +66,11 @@ Kept intentionally minimal:
   to keep the chart visually clean.
 - Clicking a card opens `family-chart`'s edit panel
   (`editTree().setFields([...])`) configured with: first name, last name,
-  gender, birthday, deathday, birthplace, deathplace, notes (multi-line).
-  The same panel is used to add a linked parent/spouse/child.
+  birthday, deathday, birthplace, deathplace, notes (multi-line). Gender is
+  NOT included in this list — `family-chart` always renders its own gender
+  radio control internally, and adding `'gender'` to `setFields()` creates a
+  second, conflicting input that silently overrides the real control on
+  submit. The same panel is used to add a linked parent/spouse/child.
 - A visible **Save** button calls the edit tree's `exportData()` and
   `POST`s the result to `/api/family`. Nothing hits disk until Save is
   clicked, so edits can be tried and discarded by reloading.
