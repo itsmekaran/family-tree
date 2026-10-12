@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family Tree</title>
+  <link rel="stylesheet" href="/vendor/family-chart/styles/family-chart.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="toolbar">
+    <strong>Family Tree</strong>
+    <button id="save-btn">Save</button>
+    <span id="status"></span>
+  </div>
+
+  <div id="bootstrap" hidden>
+    <h1>Start your family tree</h1>
+    <p>Add the first person to get started. You'll be able to add parents, spouses, and children from the chart afterward.</p>
+    <form id="bootstrap-form">
+      <label>First name <input name="first_name" required></label>
+      <label>Last name <input name="last_name" required></label>
+      <label>Gender
+        <select name="gender">
+          <option value="F">Female</option>
+          <option value="M">Male</option>
+        </select>
+      </label>
+      <button type="submit">Create</button>
+    </form>
+  </div>
+
+  <div id="FamilyChart"></div>
+
+  <script src="/vendor/d3/d3.min.js"></script>
+  <script src="/vendor/family-chart/family-chart.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
