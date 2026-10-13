@@ -6,6 +6,7 @@ const openBtn = document.querySelector('#open-btn');
 const saveAsBtn = document.querySelector('#save-as-btn');
 const openFileInput = document.querySelector('#open-file-input');
 const exportBtn = document.querySelector('#export-btn');
+const searchInput = document.querySelector('#search-input');
 const statusEl = document.querySelector('#status');
 
 let f3EditTree = null;
@@ -38,6 +39,7 @@ function initChart(data) {
   bootstrapCont.hidden = true;
   chartCont.hidden = false;
   chartCont.innerHTML = '';
+  searchInput.value = '';
 
   const f3Chart = f3.createChart('#FamilyChart', data);
   const f3Card = f3Chart.setCardHtml()
@@ -190,6 +192,23 @@ function handleExportReport() {
   }
 }
 
+function clearSearchHighlights() {
+  d3.selectAll('#FamilyChart .cards_view .card_cont').select('.card').classed('search-match', false);
+}
+
+function handleSearchInput() {
+  clearSearchHighlights();
+  const query = searchInput.value.trim().toLowerCase();
+  if (!query || !f3EditTree) return;
+  const data = f3EditTree.exportData();
+  const matchedIds = new Set(
+    data.filter((person) => personLabel(person).toLowerCase().includes(query)).map((person) => person.id)
+  );
+  if (matchedIds.size === 0) return;
+  d3.selectAll('#FamilyChart .cards_view .card_cont').select('.card')
+    .classed('search-match', (d) => matchedIds.has(d.data.id));
+}
+
 async function handleSave() {
   if (!f3EditTree) return;
   const data = f3EditTree.exportData();
@@ -285,6 +304,7 @@ saveBtn.addEventListener('click', handleSave);
 saveAsBtn.addEventListener('click', handleSaveAs);
 openBtn.addEventListener('click', openFile);
 exportBtn.addEventListener('click', handleExportReport);
+searchInput.addEventListener('input', handleSearchInput);
 
 openFileInput.addEventListener('change', async () => {
   const file = openFileInput.files[0];
