@@ -47,6 +47,13 @@ readable in any browser without this app running, and good for printing or
 sharing. To get a PDF, open the downloaded file and use your browser's
 Print dialog ("Save as PDF").
 
+## Searching
+
+Type into the search box in the top bar to highlight every card whose name
+matches (case-insensitive, matches anywhere in the first or last name). The
+chart doesn't pan or zoom to the match — if it's off-screen, pan/zoom
+manually to find it. Clear the box to remove highlights.
+
 ## Tests
 
 ```
