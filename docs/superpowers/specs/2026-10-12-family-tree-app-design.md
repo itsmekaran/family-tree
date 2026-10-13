@@ -8,8 +8,10 @@ backed by a single human-editable JSON file so the data can also be edited by
 hand in a text editor between sessions.
 
 Scope: single user, local machine only, no hosting, no accounts. Starting
-from scratch (no existing GEDCOM/spreadsheet import). Small scale (expect
-well under 50 people).
+from scratch (no existing GEDCOM/spreadsheet import). Originally scoped for
+well under 50 people; in practice the tree has grown past 100 — nothing in
+the design assumes a hard cap, and no scaling work is planned unless real
+performance problems show up.
 
 ## Stack
 
