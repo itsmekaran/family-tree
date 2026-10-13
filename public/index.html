@@ -10,9 +10,12 @@
 <body>
   <div id="toolbar">
     <strong>Family Tree</strong>
-    <button id="save-btn">Save</button>
+    <button id="open-btn" class="btn">Open</button>
+    <button id="save-btn" class="btn">Save</button>
+    <button id="save-as-btn" class="btn">Save As</button>
     <span id="status"></span>
   </div>
+  <input type="file" id="open-file-input" accept="application/json,.json" hidden>
 
   <div id="bootstrap" hidden>
     <h1>Start your family tree</h1>

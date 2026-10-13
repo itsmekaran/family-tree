@@ -30,7 +30,7 @@ body {
   border-bottom: 1px solid var(--app-border);
 }
 
-#save-btn {
+.btn {
   background: var(--app-accent);
   color: #fff;
   border: none;
