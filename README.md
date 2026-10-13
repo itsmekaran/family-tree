@@ -22,6 +22,23 @@ Then open http://localhost:3000.
   changes. Every save from the browser keeps one backup at
   `data/family-data.json.bak`.
 
+## Opening and saving other files
+
+In Chrome or Edge, **Open** lets you load any `.json` family-tree file from
+anywhere on your disk — not just this project's `data/` folder — and
+**Save** then writes back to that exact file. **Save As** lets you pick a
+new file to start saving to instead. In browsers without this capability
+(e.g. Firefox), **Open** still works as a normal file picker, but **Save**
+afterward downloads a new copy each time rather than writing in place.
+
+## Exporting a readable report
+
+Click **Export Report** to download a standalone `family-tree-report.html`
+file listing every person's details and relationships in plain language —
+readable in any browser without this app running, and good for printing or
+sharing. To get a PDF, open the downloaded file and use your browser's
+Print dialog ("Save as PDF").
+
 ## Tests
 
 ```

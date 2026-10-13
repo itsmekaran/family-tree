@@ -5,6 +5,7 @@ const saveBtn = document.querySelector('#save-btn');
 const openBtn = document.querySelector('#open-btn');
 const saveAsBtn = document.querySelector('#save-as-btn');
 const openFileInput = document.querySelector('#open-file-input');
+const exportBtn = document.querySelector('#export-btn');
 const statusEl = document.querySelector('#status');
 
 let f3EditTree = null;
@@ -100,6 +101,79 @@ async function writeToHandle(handle, data) {
   await writable.close();
 }
 
+function escapeHtml(value) {
+  const chars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => chars[ch]);
+}
+
+function personLabel(person) {
+  const first = person.data['first name'] || '';
+  const last = person.data['last name'] || '';
+  const name = `${first} ${last}`.trim();
+  return name || '(unnamed)';
+}
+
+function namesFor(ids, data) {
+  return (ids || [])
+    .map((id) => data.find((p) => p.id === id))
+    .filter(Boolean)
+    .map(personLabel);
+}
+
+function buildReportHtml(data) {
+  const generatedOn = new Date().toLocaleString();
+  const sections = data.map((person) => {
+    const parents = namesFor(person.rels.parents, data);
+    const spouses = namesFor(person.rels.spouses, data);
+    const children = namesFor(person.rels.children, data);
+    const relLines = [];
+    if (parents.length) relLines.push(`Parents: ${parents.join(', ')}`);
+    if (spouses.length) relLines.push(`Spouse: ${spouses.join(', ')}`);
+    if (children.length) relLines.push(`Children: ${children.join(', ')}`);
+    const dates = [person.data.birthday, person.data.deathday].filter(Boolean).join(' – ');
+    const places = [person.data.birthplace, person.data.deathplace].filter(Boolean).join(' / ');
+    return `
+      <section class="person">
+        <h2>${escapeHtml(personLabel(person))}</h2>
+        ${dates ? `<p class="meta">${escapeHtml(dates)}</p>` : ''}
+        ${places ? `<p class="meta">${escapeHtml(places)}</p>` : ''}
+        ${relLines.length ? `<p class="rels">${escapeHtml(relLines.join(' · '))}</p>` : ''}
+        ${person.data.notes ? `<p class="notes">${escapeHtml(person.data.notes)}</p>` : ''}
+      </section>`;
+  }).join('\n');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Tree Report</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; border-bottom: 2px solid #222; padding-bottom: 0.5rem; }
+  .generated { color: #666; font-size: 0.85rem; margin-bottom: 2rem; }
+  .person { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #ccc; }
+  .person h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+  .meta { margin: 0.1rem 0; color: #444; }
+  .rels { margin: 0.4rem 0; font-style: italic; }
+  .notes { margin: 0.4rem 0; white-space: pre-wrap; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+  <h1>Family Tree Report</h1>
+  <p class="generated">Generated on ${escapeHtml(generatedOn)}</p>
+  ${sections}
+</body>
+</html>`;
+}
+
+function handleExportReport() {
+  if (!f3EditTree) return;
+  const html = buildReportHtml(f3EditTree.exportData());
+  triggerDownload(html, 'family-tree-report.html', 'text/html');
+  setStatus('Report downloaded', false);
+}
+
 async function handleSave() {
   if (!f3EditTree) return;
   const data = f3EditTree.exportData();
@@ -187,6 +261,7 @@ bootstrapForm.addEventListener('submit', async (event) => {
 saveBtn.addEventListener('click', handleSave);
 saveAsBtn.addEventListener('click', handleSaveAs);
 openBtn.addEventListener('click', openFile);
+exportBtn.addEventListener('click', handleExportReport);
 
 openFileInput.addEventListener('change', async () => {
   const file = openFileInput.files[0];
