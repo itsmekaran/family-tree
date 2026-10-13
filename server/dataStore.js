@@ -5,6 +5,7 @@ function isValidGender(value) {
   return value === 'M' || value === 'F';
 }
 
+// Keep in sync with validateFamilyDataClient in public/app.js
 function validateFamilyData(payload) {
   if (!Array.isArray(payload)) {
     return 'Family data must be an array of person records.';

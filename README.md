@@ -19,8 +19,9 @@ Then open http://localhost:3000.
 - **By hand:** `data/family-data.json` is plain, pretty-printed JSON. You can
   edit it directly in a text editor any time the server isn't actively
   writing to it; reload the page (or restart the server) to pick up your
-  changes. Every save from the browser keeps one backup at
-  `data/family-data.json.bak`.
+  changes. Saving to the default `data/family-data.json` keeps one backup
+  at `data/family-data.json.bak`; saves made after using **Open** or
+  **Save As** to a different file do not get an automatic backup.
 
 ## Opening and saving other files
 
@@ -30,6 +31,13 @@ anywhere on your disk — not just this project's `data/` folder — and
 new file to start saving to instead. In browsers without this capability
 (e.g. Firefox), **Open** still works as a normal file picker, but **Save**
 afterward downloads a new copy each time rather than writing in place.
+
+The opened/saved-to file is only remembered for the current page session —
+reloading the page resets Save to target the default `data/family-data.json`
+again. The File System Access API (used by Open and Save As in Chrome/Edge)
+is only available when the app is reached at `http://localhost:3000`; from
+another device on your network it isn't available and Chrome/Edge will use
+the same fallback behavior as Firefox.
 
 ## Exporting a readable report
 

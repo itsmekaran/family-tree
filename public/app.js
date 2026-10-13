@@ -54,14 +54,18 @@ function triggerDownload(content, filename, mimeType) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function isValidGenderValue(value) {
   return value === 'M' || value === 'F';
 }
 
+// Keep in sync with validateFamilyData in server/dataStore.js
 function validateFamilyDataClient(payload) {
   if (!Array.isArray(payload)) {
     return 'File must contain an array of person records.';
@@ -97,8 +101,13 @@ function loadParsedData(data) {
 
 async function writeToHandle(handle, data) {
   const writable = await handle.createWritable();
-  await writable.write(`${JSON.stringify(data, null, 2)}\n`);
-  await writable.close();
+  try {
+    await writable.write(`${JSON.stringify(data, null, 2)}\n`);
+    await writable.close();
+  } catch (err) {
+    await writable.abort();
+    throw err;
+  }
 }
 
 function escapeHtml(value) {
@@ -168,10 +177,17 @@ function buildReportHtml(data) {
 }
 
 function handleExportReport() {
-  if (!f3EditTree) return;
-  const html = buildReportHtml(f3EditTree.exportData());
-  triggerDownload(html, 'family-tree-report.html', 'text/html');
-  setStatus('Report downloaded', false);
+  if (!f3EditTree) {
+    setStatus('Nothing to export yet — create or open a tree first', true);
+    return;
+  }
+  try {
+    const html = buildReportHtml(f3EditTree.exportData());
+    triggerDownload(html, 'family-tree-report.html', 'text/html');
+    setStatus('Report downloaded', false);
+  } catch (err) {
+    setStatus(err.message, true);
+  }
 }
 
 async function handleSave() {
@@ -196,6 +212,9 @@ async function handleSave() {
 
 async function openFile() {
   try {
+    if (f3EditTree && !window.confirm('Opening a file will discard any unsaved changes. Continue?')) {
+      return;
+    }
     if (window.showOpenFilePicker) {
       const [handle] = await window.showOpenFilePicker({
         types: [{ description: 'Family tree JSON', accept: { 'application/json': ['.json'] } }],
@@ -216,7 +235,10 @@ async function openFile() {
 }
 
 async function handleSaveAs() {
-  if (!f3EditTree) return;
+  if (!f3EditTree) {
+    setStatus('Nothing to save yet — create or open a tree first', true);
+    return;
+  }
   const data = f3EditTree.exportData();
   try {
     if (window.showSaveFilePicker) {
@@ -230,6 +252,7 @@ async function handleSaveAs() {
       setStatus(`Saved to ${handle.name}`, false);
     } else {
       triggerDownload(`${JSON.stringify(data, null, 2)}\n`, 'family-data.json', 'application/json');
+      openedViaFallback = true;
       setStatus('Downloaded family-data.json', false);
     }
   } catch (err) {
@@ -266,6 +289,10 @@ exportBtn.addEventListener('click', handleExportReport);
 openFileInput.addEventListener('change', async () => {
   const file = openFileInput.files[0];
   if (!file) return;
+  if (f3EditTree && !window.confirm('Opening a file will discard any unsaved changes. Continue?')) {
+    openFileInput.value = '';
+    return;
+  }
   try {
     const data = JSON.parse(await file.text());
     loadParsedData(data);
@@ -285,7 +312,7 @@ loadData()
       bootstrapCont.hidden = false;
       chartCont.hidden = true;
     } else {
-      initChart(data);
+      loadParsedData(data);
     }
   })
   .catch((err) => {

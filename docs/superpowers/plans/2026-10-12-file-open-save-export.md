@@ -326,6 +326,10 @@ git commit -m "feat: add Open/Save As for arbitrary files via File System Access
 4. Click **Save As**, pick a new filename/location — confirm a new file is created there, then make another edit and click **Save** — confirm it now writes to the new location, not the first one.
 5. Try opening a file containing invalid JSON, or valid JSON that isn't an array of person records — confirm a clear error message appears in the toolbar and the chart doesn't break.
 6. In Firefox (no File System Access API): click **Open**, confirm the browser's native file-picker dialog appears instead and a chosen file still loads; click **Save** afterward and confirm it downloads a new copy rather than erroring.
+7. Click **Open**, then press Escape (or Cancel) in the picker dialog — confirm no error message appears and the current chart/state is unchanged.
+8. Click **Save As**, then press Escape (or Cancel) in the picker dialog — confirm no error message appears.
+9. Open file A, then click **Open** again and pick a different file B without reloading the page — confirm exactly one chart is displayed (no stacked/duplicate chart), showing file B's data.
+10. If your browser prompts for write permission when saving to a handle (Chrome sometimes shows a "Save changes to…?" prompt), deny it once — confirm a clear error message appears and the app remains usable afterward.
 
 ---
 
@@ -533,3 +537,4 @@ git commit -m "feat: add standalone HTML export report"
 1. With a tree loaded (a few people, at least one with parents/spouse/children and a notes field filled in), click **Export Report**.
 2. Open the downloaded `family-tree-report.html` directly in a browser — **do not** go through `http://localhost:3000` — confirm it's fully readable: every person's name, dates, places, relationships (spelled out by name, not by ID), and notes appear correctly, and the page looks intentionally designed, not like a raw data dump.
 3. Use the browser's Print dialog ("Save as PDF") on that report page — confirm it produces a clean, readable PDF.
+4. Export a report for a person with no recorded parents, spouse, or children — confirm the report simply omits the relationships line for that person rather than showing an error or blank section.
