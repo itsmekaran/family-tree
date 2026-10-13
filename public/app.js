@@ -9,6 +9,7 @@ const statusEl = document.querySelector('#status');
 
 let f3EditTree = null;
 let currentFileHandle = null;
+let openedViaFallback = false;
 
 function setStatus(message, isError) {
   statusEl.textContent = message;
@@ -107,6 +108,9 @@ async function handleSave() {
     if (currentFileHandle) {
       await writeToHandle(currentFileHandle, data);
       setStatus(`Saved to ${currentFileHandle.name}`, false);
+    } else if (openedViaFallback) {
+      triggerDownload(`${JSON.stringify(data, null, 2)}\n`, 'family-data.json', 'application/json');
+      setStatus('Downloaded family-data.json', false);
     } else {
       await saveData(data);
       setStatus('Saved', false);
@@ -126,6 +130,7 @@ async function openFile() {
       const data = JSON.parse(await file.text());
       loadParsedData(data);
       currentFileHandle = handle;
+      openedViaFallback = false;
       setStatus(`Opened ${file.name}`, false);
     } else {
       openFileInput.click();
@@ -147,6 +152,7 @@ async function handleSaveAs() {
       });
       await writeToHandle(handle, data);
       currentFileHandle = handle;
+      openedViaFallback = false;
       setStatus(`Saved to ${handle.name}`, false);
     } else {
       triggerDownload(`${JSON.stringify(data, null, 2)}\n`, 'family-data.json', 'application/json');
@@ -189,6 +195,7 @@ openFileInput.addEventListener('change', async () => {
     const data = JSON.parse(await file.text());
     loadParsedData(data);
     currentFileHandle = null;
+    openedViaFallback = true;
     setStatus(`Opened ${file.name} (read-only — Save will create a new download)`, false);
   } catch (err) {
     setStatus(err.message, true);
