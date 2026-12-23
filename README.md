@@ -23,6 +23,15 @@ Then open http://localhost:3000.
   at `data/family-data.json.bak`; saves made after using **Open** or
   **Save As** to a different file do not get an automatic backup.
 
+## Starting a new chart
+
+Click **New** in the top bar to start a separate family chart from scratch.
+It asks you to confirm (unsaved changes to the current chart are lost), then
+shows the "first person" form; **Cancel** takes you back to the chart you
+had. The new chart isn't written anywhere until you save it: the first
+**Save** works like **Save As** and asks where to put the file, so your
+existing `data/family-data.json` is never overwritten by a new chart.
+
 ## Opening and saving other files
 
 In Chrome or Edge, **Open** lets you load any `.json` family-tree file from

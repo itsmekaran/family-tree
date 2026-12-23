@@ -10,6 +10,7 @@
 <body>
   <div id="toolbar">
     <strong>Family Tree</strong>
+    <button id="new-btn" class="btn">New</button>
     <button id="open-btn" class="btn">Open</button>
     <button id="save-btn" class="btn">Save</button>
     <button id="save-as-btn" class="btn">Save As</button>
@@ -20,7 +21,7 @@
   <input type="file" id="open-file-input" accept="application/json,.json" hidden>
 
   <div id="bootstrap" hidden>
-    <h1>Start your family tree</h1>
+    <h1 id="bootstrap-title">Start your family tree</h1>
     <p>Add the first person to get started. You'll be able to add parents, spouses, and children from the chart afterward.</p>
     <form id="bootstrap-form">
       <label>First name <input name="first_name" required></label>
@@ -32,6 +33,7 @@
         </select>
       </label>
       <button type="submit">Create</button>
+      <button type="button" id="bootstrap-cancel-btn" hidden>Cancel</button>
     </form>
   </div>
 

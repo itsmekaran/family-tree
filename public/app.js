@@ -1,6 +1,9 @@
 const chartCont = document.querySelector('#FamilyChart');
 const bootstrapCont = document.querySelector('#bootstrap');
 const bootstrapForm = document.querySelector('#bootstrap-form');
+const bootstrapTitle = document.querySelector('#bootstrap-title');
+const bootstrapCancelBtn = document.querySelector('#bootstrap-cancel-btn');
+const newBtn = document.querySelector('#new-btn');
 const saveBtn = document.querySelector('#save-btn');
 const openBtn = document.querySelector('#open-btn');
 const saveAsBtn = document.querySelector('#save-as-btn');
@@ -12,6 +15,11 @@ const statusEl = document.querySelector('#status');
 let f3EditTree = null;
 let currentFileHandle = null;
 let openedViaFallback = false;
+// True while showing the bootstrap form after clicking New over an existing chart.
+let creatingNewChart = false;
+// True for a chart made with New that hasn't been saved anywhere yet; Save then
+// acts like Save As so it never overwrites the default data/family-data.json.
+let isUntitled = false;
 
 function setStatus(message, isError) {
   statusEl.textContent = message;
@@ -37,6 +45,8 @@ async function saveData(data) {
 
 function initChart(data) {
   bootstrapCont.hidden = true;
+  bootstrapCancelBtn.hidden = true;
+  creatingNewChart = false;
   chartCont.hidden = false;
   chartCont.innerHTML = '';
   searchInput.value = '';
@@ -211,6 +221,10 @@ function handleSearchInput() {
 
 async function handleSave() {
   if (!f3EditTree) return;
+  if (isUntitled) {
+    await handleSaveAs();
+    return;
+  }
   const data = f3EditTree.exportData();
   try {
     setStatus('Saving…', false);
@@ -243,6 +257,7 @@ async function openFile() {
       loadParsedData(data);
       currentFileHandle = handle;
       openedViaFallback = false;
+      isUntitled = false;
       setStatus(`Opened ${file.name}`, false);
     } else {
       openFileInput.click();
@@ -268,10 +283,12 @@ async function handleSaveAs() {
       await writeToHandle(handle, data);
       currentFileHandle = handle;
       openedViaFallback = false;
+      isUntitled = false;
       setStatus(`Saved to ${handle.name}`, false);
     } else {
       triggerDownload(`${JSON.stringify(data, null, 2)}\n`, 'family-data.json', 'application/json');
       openedViaFallback = true;
+      isUntitled = false;
       setStatus('Downloaded family-data.json', false);
     }
   } catch (err) {
@@ -292,6 +309,15 @@ bootstrapForm.addEventListener('submit', async (event) => {
     },
     rels: {},
   };
+  if (creatingNewChart) {
+    // Keep the new chart in memory only; the first Save asks where to put it.
+    initChart([person]);
+    currentFileHandle = null;
+    openedViaFallback = false;
+    isUntitled = true;
+    setStatus('New chart — click Save to choose where to save it', false);
+    return;
+  }
   try {
     await saveData([person]);
     window.location.reload();
@@ -299,6 +325,34 @@ bootstrapForm.addEventListener('submit', async (event) => {
     setStatus(err.message, true);
   }
 });
+
+function handleNew() {
+  if (f3EditTree && !window.confirm('Starting a new family chart will discard any unsaved changes. Continue?')) {
+    return;
+  }
+  bootstrapForm.reset();
+  if (f3EditTree) {
+    creatingNewChart = true;
+    bootstrapTitle.textContent = 'Start a new family chart';
+    bootstrapCancelBtn.hidden = false;
+  }
+  searchInput.value = '';
+  clearSearchHighlights();
+  chartCont.hidden = true;
+  bootstrapCont.hidden = false;
+  bootstrapForm.querySelector('input[name="first_name"]').focus();
+}
+
+function cancelNew() {
+  creatingNewChart = false;
+  bootstrapCancelBtn.hidden = true;
+  bootstrapCont.hidden = true;
+  chartCont.hidden = false;
+  setStatus('', false);
+}
+
+newBtn.addEventListener('click', handleNew);
+bootstrapCancelBtn.addEventListener('click', cancelNew);
 
 saveBtn.addEventListener('click', handleSave);
 saveAsBtn.addEventListener('click', handleSaveAs);
@@ -318,6 +372,7 @@ openFileInput.addEventListener('change', async () => {
     loadParsedData(data);
     currentFileHandle = null;
     openedViaFallback = true;
+    isUntitled = false;
     setStatus(`Opened ${file.name} (read-only — Save will create a new download)`, false);
   } catch (err) {
     setStatus(err.message, true);
